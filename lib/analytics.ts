@@ -52,7 +52,7 @@ export function trackLead(): void {
 }
 
 /**
- * Fires after a landing-page quote is accepted by Formspree, before the
+ * Fires after a landing-page quote is accepted by /api/lead, before the
  * browser moves to /thank-you. The navigation is client-side, so the page
  * does not unload out from under the tag.
  *

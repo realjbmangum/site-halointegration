@@ -8,7 +8,7 @@ import { GTM_CONTAINER_ID } from "@/lib/analytics"
  * up inside this container, listening for the dataLayer event
  * `generate_lead`.
  *
- * Landing forms push that event only after Formspree accepts the lead.
+ * Landing forms push that event only after /api/lead accepts the lead.
  * `page` is the landing path ("/cameras" or "/structuredcabling") and
  * `campaign` is the slug ("cameras" or "structured-cabling"). No form
  * fields are included.

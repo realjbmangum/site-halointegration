@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { BUSINESS } from "@/lib/site"
 import { submitLead } from "@/lib/leads"
 import { trackGenerateLead } from "@/lib/analytics"
+import { Turnstile, type TurnstileHandle } from "@/components/forms/turnstile"
 
 const tel = `tel:${BUSINESS.phone.replace(/-/g, "")}`
 
@@ -62,6 +63,8 @@ export function QuoteForm({ page, campaign, heading, needOptions, extraFields }:
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const turnstile = useRef<TurnstileHandle>(null)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -76,6 +79,11 @@ export function QuoteForm({ page, campaign, heading, needOptions, extraFields }:
     const firstInvalid = Object.keys(nextErrors)[0]
     if (firstInvalid) {
       form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus()
+      return
+    }
+
+    if (!turnstileToken) {
+      setFormError("Please wait for the security check above the button to finish, then send again.")
       return
     }
 
@@ -94,12 +102,13 @@ export function QuoteForm({ page, campaign, heading, needOptions, extraFields }:
         page,
         campaign,
         fields,
-      })
+      }, turnstileToken)
       trackGenerateLead({ page, campaign })
       router.push("/thank-you")
     } catch {
       setFormError("Something went wrong and the form was not sent. Please try again, or call us.")
       setIsSubmitting(false)
+      turnstile.current?.reset()
     }
   }
 
@@ -224,6 +233,8 @@ export function QuoteForm({ page, campaign, heading, needOptions, extraFields }:
             )}
           </Field>
         ))}
+
+        <Turnstile ref={turnstile} onToken={setTurnstileToken} className="min-h-[65px]" />
 
         <div>
           <button
