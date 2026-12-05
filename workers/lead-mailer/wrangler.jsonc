@@ -1,0 +1,19 @@
+// Deployed by hand, not by the Pages git build:
+//   npx wrangler deploy -c workers/lead-mailer/wrangler.jsonc
+// Redeploy only when this folder changes. The site's forms depend on it.
+{
+  "name": "halointegration-lead-mailer",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // No public URL. Reachable only through the Pages service binding.
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["leads@mail.halointegration.com"],
+      "allowed_destination_addresses": ["info@halointegration.com"]
+    }
+  ],
+  "observability": { "enabled": true }
+}

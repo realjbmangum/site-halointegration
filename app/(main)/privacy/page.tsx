@@ -8,7 +8,7 @@ import { BUSINESS } from "@/lib/site"
  *
  * Written from an audit of what the site actually does, not from a template:
  * the contact form fields, the quote forms on /cameras and /structuredcabling,
- * Formspree as the form processor, Cloudflare as the host, the Google Maps
+ * Cloudflare as the host and form processor (including Turnstile), the Google Maps
  * iframe on /contact/, the youtube-nocookie iframes on /videos/, the Meta
  * Pixel, the LinkedIn Insight Tag, and Google Tag Manager. If any of those
  * change, this page changes with them.
@@ -17,7 +17,7 @@ import { BUSINESS } from "@/lib/site"
  * the site, which is the same reason lib/site.ts exists.
  */
 
-const LAST_UPDATED = "12 November 2026"
+const LAST_UPDATED = "5 December 2026"
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
                   business name, phone number, email address, what you need, which page the request
                   came from, and the other details that form asks for, such as number of locations,
                   a rough camera count, square footage or number of drops, and timeline. Those forms
-                  use the same Formspree processor as the contact form.
+                  are processed the same way as the contact form.
                 </p>
                 <p>
                   <strong className="text-white">Information collected automatically.</strong> Like
@@ -136,12 +136,11 @@ export default function PrivacyPage() {
                 <p>We use a small number of service providers, and each receives only what it needs:</p>
                 <ul className="list-disc pl-5 space-y-2 marker:text-white/30">
                   <li>
-                    <strong className="text-white">Formspree</strong> processes contact form
-                    submissions and delivers them to us by email.
-                  </li>
-                  <li>
                     <strong className="text-white">Cloudflare</strong> hosts and delivers this
-                    website, and records the technical information described above.
+                    website, records the technical information described above, and processes
+                    form submissions and delivers them to us by email. Our forms use Cloudflare
+                    Turnstile to tell people from automated spam, which checks signals from your
+                    browser and device when a form loads.
                   </li>
                   <li>
                     <strong className="text-white">Google</strong> receives a request from your

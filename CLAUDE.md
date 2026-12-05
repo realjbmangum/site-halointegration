@@ -12,7 +12,7 @@ and structural changes are ours.
 - Next.js 16, App Router, **static export** (`output: 'export'` in `next.config.mjs`)
 - React 18, Tailwind 4, framer-motion, Radix primitives, lucide icons, Geist fonts
 - Cloudflare Pages, project name `halointegration`, output dir `out`
-- Contact form posts to Formspree. There is no backend and no database.
+- Every form posts to the Pages Function `functions/api/lead.js` (Turnstile check, validation), which emails the lead through the `halointegration-lead-mailer` Worker. No database. See "Forms and email" below.
 
 ```bash
 npm run dev     # local
@@ -28,6 +28,39 @@ run `wrangler pages deploy` by hand; production goes through GitHub and a PR.
 deployed. It holds 301s for the removed `/redesign/*` tree and for the two
 deleted service pages. Note that a `/*` splat rule does not match the
 slashless form of a path, so each one is listed twice.
+
+## Forms and email
+
+Every form (`/contact/`, `/cameras`, `/structuredcabling`) posts JSON to
+`/api/lead` with a Turnstile token. The path is:
+
+1. `functions/api/lead.js` (Pages Function) checks the token against the
+   Pages secret `TURNSTILE_SECRET_KEY`, then validates and formats the email
+   with `lib/lead-email.ts`.
+2. It calls the `halointegration-lead-mailer` Worker through the
+   `LEAD_MAILER` service binding in `wrangler.json`. Pages Functions cannot
+   hold a `send_email` binding, which is why the Worker exists.
+3. The Worker (`workers/lead-mailer/`) sends from
+   `leads@mail.halointegration.com` to `info@halointegration.com`, with
+   Reply-To set to the visitor. Its binding allowlists both addresses and it
+   has no public URL.
+
+`mail.halointegration.com` is onboarded for Cloudflare Email Sending. It is a
+subdomain so the apex keeps its Microsoft 365 MX and SPF untouched. **Do not
+onboard the apex for sending:** that adds a `p=reject` DMARC record to a
+domain that has none, which can bounce mail from any other service sending
+as @halointegration.com.
+
+The Worker is **not** deployed by the Pages git build. After changing
+`workers/lead-mailer/`, deploy it by hand:
+
+```bash
+npx wrangler deploy -c workers/lead-mailer/wrangler.jsonc
+```
+
+`next dev` does not run Pages Functions, so forms cannot submit locally.
+Test on the branch preview (`<branch>.halointegration.pages.dev`), which uses
+the same Turnstile widget and the real Worker.
 
 ## Traps worth knowing before you touch anything
 

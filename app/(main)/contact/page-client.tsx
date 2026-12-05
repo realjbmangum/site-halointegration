@@ -1,11 +1,12 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Mail, Phone, MapPin, Loader2, Send, CheckCircle } from "lucide-react"
 import { BUSINESS } from "@/lib/site"
 import { trackLead } from "@/lib/analytics"
-import { postForm } from "@/lib/leads"
+import { submitContact } from "@/lib/leads"
+import { Turnstile, type TurnstileHandle } from "@/components/forms/turnstile"
 
 // Contact details come from the single NAP constant. Local search ranking
 // depends on these strings being byte-identical everywhere they appear, and
@@ -48,30 +49,41 @@ export function ContactPageClient() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const turnstile = useRef<TurnstileHandle>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setIsSubmitting(true)
     setError(null)
 
-    const formData = new FormData(e.currentTarget)
-    const data = Object.fromEntries(formData.entries())
+    if (!turnstileToken) {
+      setError("Please wait for the security check above the button to finish, then send again.")
+      return
+    }
+
+    setIsSubmitting(true)
+    const form = e.currentTarget
+    const data = Object.fromEntries(
+      Array.from(new FormData(form).entries()).map(([key, value]) => [key, String(value)]),
+    )
 
     try {
-      await postForm(data)
+      await submitContact(data, turnstileToken)
 
       // Only on a confirmed submission, never on the attempt. A Lead counted
       // for a failed submit teaches the ad platform the wrong thing.
       trackLead()
 
       setIsSubmitted(true)
-      ;(e.target as HTMLFormElement).reset()
+      form.reset()
 
       setTimeout(() => setIsSubmitted(false), 5000)
     } catch {
       setError("Something went wrong. Please try again.")
     } finally {
       setIsSubmitting(false)
+      // Tokens are single-use, so every attempt needs a fresh one.
+      turnstile.current?.reset()
     }
   }
 
@@ -299,6 +311,8 @@ export function ContactPageClient() {
                       className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder:text-white/30 focus:border-[#00ffd5]/50 focus:outline-none focus:ring-1 focus:ring-[#00ffd5]/50 transition-colors disabled:opacity-50 resize-none"
                     />
                   </div>
+
+                  <Turnstile ref={turnstile} onToken={setTurnstileToken} className="min-h-[65px]" />
 
                   {/* Submit button */}
                   <button

@@ -1,5 +1,11 @@
 {
   "name": "halointegration",
   "compatibility_date": "2025-12-10",
-  "pages_build_output_dir": "out"
+  "pages_build_output_dir": "out",
+  "services": [
+    {
+      "binding": "LEAD_MAILER",
+      "service": "halointegration-lead-mailer"
+    }
+  ]
 }
